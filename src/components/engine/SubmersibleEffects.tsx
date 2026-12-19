@@ -21,6 +21,9 @@ export function SubmersibleEffects() {
 
   useEffect(() => {
     pathnameRef.current = pathname;
+    if (cursorLabelRef.current) {
+      gsap.set(cursorLabelRef.current, { autoAlpha: 0 });
+    }
   }, [pathname]);
 
   const floodOverlayRef = useRef<HTMLDivElement | null>(null);
