@@ -25,30 +25,30 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "HADAL // 10,984 — Mariana Trench Bathymetric Expedition",
-    template: "%s — HADAL // 10,984",
+    default: "MARIANA TRENCH — 10,984m Bathymetric Expedition",
+    template: "%s — MARIANA TRENCH",
   },
   description:
-    "Interactive deep-sea expedition and bathymetric archive descending 10,984 meters into the Challenger Deep with WebGL canyon topography, specimen vault, and HADAL-IV engineering bay.",
+    "Interactive deep-sea expedition and bathymetric archive descending 10,984 meters into the Challenger Deep with WebGL canyon topography, specimen vault, and MARIANA-IV engineering bay.",
   keywords: [
     "Mariana Trench",
     "Challenger Deep",
     "Bathymetry",
     "Deep Sea Exploration",
-    "HADAL-IV",
+    "MARIANA-IV",
     "WebGL",
   ],
   openGraph: {
-    title: "HADAL // 10,984 — Mariana Trench Bathymetric Expedition",
+    title: "MARIANA TRENCH — 10,984m Bathymetric Expedition",
     description:
       "Descend 10,984 meters through five oceanic strata to the Challenger Deep floor. Interactive 3D bathymetric sonar, specimen vault, and DSV engineering bay.",
     type: "website",
-    siteName: "HADAL // 10,984",
+    siteName: "MARIANA TRENCH",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "HADAL // 10,984 — Mariana Trench Bathymetric Expedition",
+    title: "MARIANA TRENCH — 10,984m Bathymetric Expedition",
     description:
       "Interactive deep-sea expedition descending 10,984 meters into the Challenger Deep.",
   },

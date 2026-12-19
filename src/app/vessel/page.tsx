@@ -83,7 +83,7 @@ export default function VesselPage() {
             <div className="flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] text-[#00F0FF]">
               <span className="flex items-center gap-2">
                 <ShieldCheck className="h-3.5 w-3.5" />
-                <span>DSV HADAL-IV {"//"} CAD ENGINEERING BAY</span>
+                <span>DSV MARIANA-IV {"//"} CAD ENGINEERING BAY</span>
               </span>
               <button
                 type="button"
@@ -96,7 +96,7 @@ export default function VesselPage() {
               </button>
             </div>
             <h1 className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-white">
-              HADAL-IV SUBMERSIBLE ASSEMBLY
+              MARIANA-IV SUBMERSIBLE ASSEMBLY
             </h1>
             <p className="font-mono text-[9px] leading-relaxed text-white/55">
               DRAG TO ORBIT • SCROLL TO ZOOM • CLICK ANY 3D HOTSPOT TO INSPECT SUBSYSTEM

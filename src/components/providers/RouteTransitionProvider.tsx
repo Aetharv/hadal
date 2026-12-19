@@ -30,7 +30,7 @@ export function useRouteTransition() {
 export function getSectorLabelForPath(pathname: string): string {
   if (pathname === "/sonar") return "SECTOR // BATHYMETRIC ATLAS";
   if (pathname === "/archive") return "SECTOR // SPECIMEN VAULT";
-  if (pathname === "/vessel") return "SECTOR // HADAL-IV BAY";
+  if (pathname === "/vessel") return "SECTOR // MARIANA-IV BAY";
   return "SECTOR // CHALLENGER DESCENT";
 }
 

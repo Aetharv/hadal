@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { href: "/", label: "DESCENT", code: "01", meta: "0M — 10,984M" },
   { href: "/sonar", label: "SONAR ATLAS", code: "02", meta: "3D BATHYMETRY" },
   { href: "/archive", label: "SPECIMENS", code: "03", meta: "SPECIMEN VAULT" },
-  { href: "/vessel", label: "VESSEL", code: "04", meta: "DSV HADAL-IV" },
+  { href: "/vessel", label: "VESSEL", code: "04", meta: "DSV MARIANA-IV" },
 ];
 
 export function CockpitHud() {
@@ -247,7 +247,7 @@ export function CockpitHud() {
             className="w-72 border border-white/15 bg-[#020612]/90 backdrop-blur-2xl p-4 space-y-3 shadow-[0_24px_64px_rgba(0,0,0,0.88)]"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2 font-mono text-[9px] tracking-[0.24em] text-[#00F0FF]">
-              <span>HADAL {"//"} 10,984</span>
+              <span>MARIANA TRENCH</span>
               <span className="text-white/45">SECTORS</span>
             </div>
 

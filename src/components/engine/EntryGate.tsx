@@ -97,11 +97,11 @@ export function EntryGate() {
       >
         <div className="inline-flex items-center gap-2.5 border border-white/15 bg-black/40 px-4 py-1.5 font-mono text-[10px] sm:text-[11px] tracking-[0.26em] text-[#00F0FF]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#00F0FF] animate-pulse shadow-[0_0_10px_#00F0FF]" />
-          <span>11°22&apos;24&quot;N 142°35&apos;30&quot;E {"//"} MARIANA TRENCH</span>
+          <span>11°22&apos;24&quot;N 142°35&apos;30&quot;E {"//"} 10,984 M</span>
         </div>
 
         <h1 className="font-display font-extrabold text-5xl sm:text-7xl lg:text-8xl tracking-[-0.03em] leading-[0.94] text-white">
-          HADAL <span className="text-[#00F0FF]">{"//"}</span> 10,984
+          MARIANA <span className="text-[#00F0FF]">TRENCH</span>
         </h1>
 
         <p className="max-w-md font-mono text-xs sm:text-sm leading-relaxed text-white/60 tracking-wide">
