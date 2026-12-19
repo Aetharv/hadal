@@ -38,15 +38,6 @@ body {
   min-height: 100vh;
 }
 
-@media (pointer: fine) {
-  body,
-  a,
-  button,
-  [role="button"] {
-    cursor: none !important;
-  }
-}
-
 /* Swiss-Grid Glassmorphism */
 .glass-panel {
   background: rgba(2, 6, 16, 0.42);
@@ -87,35 +78,9 @@ body {
   animation: grain-shift 0.45s steps(2) infinite;
 }
 
-/* Extreme-pressure chromatic aberration on display titles */
+/* Subtle cyan depth glow on display titles */
 .chromatic-title {
-  text-shadow:
-    calc(var(--pressure-fx, 0) * -2.8px) 0 0 rgba(0, 240, 255, calc(var(--pressure-fx, 0) * 0.75)),
-    calc(var(--pressure-fx, 0) * 2.8px) 0 0 rgba(255, 85, 0, calc(var(--pressure-fx, 0) * 0.8));
-  transition: text-shadow 0.12s linear;
-}
-
-/* Micro-tremor HUD vibration past 8,000m */
-@keyframes hud-tremor {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(calc(var(--pressure-fx, 0) * 1.1px), calc(var(--pressure-fx, 0) * -0.8px), 0);
-  }
-  50% {
-    transform: translate3d(calc(var(--pressure-fx, 0) * -1.2px), calc(var(--pressure-fx, 0) * 0.9px), 0);
-  }
-  75% {
-    transform: translate3d(calc(var(--pressure-fx, 0) * 0.7px), calc(var(--pressure-fx, 0) * 1.1px), 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.pressure-tremor {
-  animation: hud-tremor 0.14s steps(2) infinite;
+  text-shadow: 0 0 32px rgba(0, 240, 255, 0.14);
 }
 
 /* Glowing border trace on interactive elements */

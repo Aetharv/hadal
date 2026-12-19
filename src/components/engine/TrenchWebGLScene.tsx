@@ -2,10 +2,27 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import type * as THREE from "three";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { fbm2D, ridgedFbm2D } from "@/lib/terrainNoise";
+import {
+  buildBasaltChimneyGeometry,
+  CHIMNEY_FRAGMENT_SHADER,
+  CHIMNEY_VERTEX_SHADER,
+  OCEAN_FRAGMENT_SHADER,
+  OCEAN_VERTEX_SHADER,
+  PLUME_FRAGMENT_SHADER,
+  PLUME_VERTEX_SHADER,
+  SIPHONOPHORE_NODES_FRAGMENT_SHADER,
+  SIPHONOPHORE_NODES_VERTEX_SHADER,
+  SIPHONOPHORE_RIBBON_FRAGMENT_SHADER,
+  SIPHONOPHORE_RIBBON_VERTEX_SHADER,
+  SIPHONOPHORE_TENTACLE_FRAGMENT_SHADER,
+  SIPHONOPHORE_TENTACLE_VERTEX_SHADER,
+} from "@/lib/centerpieceShaders";
 
 const PARTICLE_COUNT = 2800;
+const PLUME_PARTICLE_COUNT = 12500;
 
 export function TrenchWebGLScene() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -326,10 +343,10 @@ export function TrenchWebGLScene() {
               soft = max(soft * 0.35, ring * 0.85);
             } else {
               vec3 bioCyan = vec3(0.0, 0.94, 1.0);
-              vec3 ventAmber = vec3(1.0, 0.33, 0.0);
-              float amberChance = step(5.2, vPhase) * smoothstep(0.72, 0.96, uDepthProgress);
-              color = mix(bioCyan, ventAmber, amberChance);
-              soft = pow(soft, 1.35) * 1.15;
+              vec3 iceWhite = vec3(0.75, 0.96, 1.0);
+              float whiteChance = step(5.2, vPhase) * smoothstep(0.72, 0.96, uDepthProgress);
+              color = mix(bioCyan, iceWhite, whiteChance);
+              soft = pow(soft, 1.35) * 1.1;
             }
 
             gl_FragColor = vec4(color, soft * vAlpha);
@@ -339,6 +356,237 @@ export function TrenchWebGLScene() {
 
       const points = new THREE.Points(particleGeometry, particleMaterial);
       scene.add(points);
+
+      // -----------------------------------------------------------------------
+      // 3. CENTERPIECE 1: STORMY GERSTNER OCEAN SURFACE (0m - 80m)
+      // -----------------------------------------------------------------------
+      const oceanGeom = new THREE.PlaneGeometry(190, 150, 140, 110);
+      oceanGeom.rotateX(-Math.PI / 2);
+
+      const oceanUniforms = {
+        uTime: { value: 0 },
+        uOpacity: { value: 1 },
+        uMouseWorld: { value: new THREE.Vector3(0, 24.4, 0) },
+      };
+
+      const oceanMat = new THREE.ShaderMaterial({
+        uniforms: oceanUniforms,
+        vertexShader: OCEAN_VERTEX_SHADER,
+        fragmentShader: OCEAN_FRAGMENT_SHADER,
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+
+      const oceanMesh = new THREE.Mesh(oceanGeom, oceanMat);
+      oceanMesh.position.set(0, 24.4, -18);
+      oceanMesh.frustumCulled = false;
+      scene.add(oceanMesh);
+
+      // -----------------------------------------------------------------------
+      // 4. CENTERPIECE 2: BIOLUMINESCENT SIPHONOPHORE (1,800m - 3,600m)
+      // -----------------------------------------------------------------------
+      const siphonophoreGroup = new THREE.Group();
+      siphonophoreGroup.visible = false;
+      scene.add(siphonophoreGroup);
+
+      const siphonSharedUniforms = {
+        uTime: { value: 0 },
+        uVisibility: { value: 0 },
+        uMouseWorld: { value: new THREE.Vector3(0, -10, 0) },
+        uSonarActive: { value: 0 },
+        uSonarTime: { value: 10 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      };
+
+      // A. Central Colony Ribbon
+      const siphonRibbonGeom = new THREE.PlaneGeometry(34, 1.45, 180, 12);
+      const siphonRibbonMat = new THREE.ShaderMaterial({
+        uniforms: siphonSharedUniforms,
+        vertexShader: SIPHONOPHORE_RIBBON_VERTEX_SHADER,
+        fragmentShader: SIPHONOPHORE_RIBBON_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      });
+      const siphonRibbon = new THREE.Mesh(siphonRibbonGeom, siphonRibbonMat);
+      siphonRibbon.frustumCulled = false;
+      siphonophoreGroup.add(siphonRibbon);
+
+      // B. 28 Trailing Bioluminescent Tentacle Curtains (Single merged LineSegments)
+      const filamentCount = 28;
+      const filamentSegs = 22;
+      const totalSegVerts = filamentCount * filamentSegs * 2;
+      const tPos = new Float32Array(totalSegVerts * 3);
+      const tSpineX = new Float32Array(totalSegVerts);
+      const tDropT = new Float32Array(totalSegVerts);
+      const tLength = new Float32Array(totalSegVerts);
+      const tPhase = new Float32Array(totalSegVerts);
+
+      let vPtr = 0;
+      for (let f = 0; f < filamentCount; f++) {
+        const fx = -14.8 + (f / (filamentCount - 1)) * 29.6;
+        const len = 3.6 + Math.sin(f * 1.7) * 1.8 + 1.8;
+        const phase = f * 0.72;
+        for (let s = 0; s < filamentSegs; s++) {
+          const d0 = s / filamentSegs;
+          const d1 = (s + 1) / filamentSegs;
+
+          tPos[vPtr * 3] = fx;
+          tSpineX[vPtr] = fx;
+          tDropT[vPtr] = d0;
+          tLength[vPtr] = len;
+          tPhase[vPtr] = phase;
+          vPtr++;
+
+          tPos[vPtr * 3] = fx;
+          tSpineX[vPtr] = fx;
+          tDropT[vPtr] = d1;
+          tLength[vPtr] = len;
+          tPhase[vPtr] = phase;
+          vPtr++;
+        }
+      }
+
+      const siphonTentacleGeom = new THREE.BufferGeometry();
+      siphonTentacleGeom.setAttribute("position", new THREE.BufferAttribute(tPos, 3));
+      siphonTentacleGeom.setAttribute("aSpineX", new THREE.BufferAttribute(tSpineX, 1));
+      siphonTentacleGeom.setAttribute("aDropT", new THREE.BufferAttribute(tDropT, 1));
+      siphonTentacleGeom.setAttribute("aLength", new THREE.BufferAttribute(tLength, 1));
+      siphonTentacleGeom.setAttribute("aPhase", new THREE.BufferAttribute(tPhase, 1));
+
+      const siphonTentacleMat = new THREE.ShaderMaterial({
+        uniforms: siphonSharedUniforms,
+        vertexShader: SIPHONOPHORE_TENTACLE_VERTEX_SHADER,
+        fragmentShader: SIPHONOPHORE_TENTACLE_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const siphonTentacles = new THREE.LineSegments(siphonTentacleGeom, siphonTentacleMat);
+      siphonTentacles.frustumCulled = false;
+      siphonophoreGroup.add(siphonTentacles);
+
+      // C. 36 Pulsing Nectophore Nodes
+      const nodeCount = 36;
+      const nPos = new Float32Array(nodeCount * 3);
+      const nSpineX = new Float32Array(nodeCount);
+      const nPhase = new Float32Array(nodeCount);
+      const nSize = new Float32Array(nodeCount);
+
+      for (let i = 0; i < nodeCount; i++) {
+        const sx = -15.2 + (i / (nodeCount - 1)) * 30.4;
+        nPos[i * 3] = sx;
+        nSpineX[i] = sx;
+        nPhase[i] = i;
+        nSize[i] = 3.2 + (1 - Math.abs(sx) / 17.0) * 3.8;
+      }
+
+      const siphonNodesGeom = new THREE.BufferGeometry();
+      siphonNodesGeom.setAttribute("position", new THREE.BufferAttribute(nPos, 3));
+      siphonNodesGeom.setAttribute("aSpineX", new THREE.BufferAttribute(nSpineX, 1));
+      siphonNodesGeom.setAttribute("aPhase", new THREE.BufferAttribute(nPhase, 1));
+      siphonNodesGeom.setAttribute("aSize", new THREE.BufferAttribute(nSize, 1));
+
+      const siphonNodesMat = new THREE.ShaderMaterial({
+        uniforms: siphonSharedUniforms,
+        vertexShader: SIPHONOPHORE_NODES_VERTEX_SHADER,
+        fragmentShader: SIPHONOPHORE_NODES_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+      const siphonNodes = new THREE.Points(siphonNodesGeom, siphonNodesMat);
+      siphonNodes.frustumCulled = false;
+      siphonophoreGroup.add(siphonNodes);
+
+      // -----------------------------------------------------------------------
+      // 5. CENTERPIECE 3: HYDROTHERMAL BLACK SMOKERS & CURL-NOISE PLUME (9,200m+)
+      // -----------------------------------------------------------------------
+      const ventGroup = new THREE.Group();
+      ventGroup.visible = false;
+      scene.add(ventGroup);
+
+      const chimneySpecs = [
+        { x: -12.6, y: -44.2, z: -2.0, topR: 0.72, botR: 2.3, h: 14.8, seed: 3.1 },
+        { x: -8.3, y: -44.8, z: 4.8, topR: 0.56, botR: 1.85, h: 12.6, seed: 9.4 },
+        { x: 8.6, y: -44.5, z: 3.8, topR: 0.62, botR: 1.95, h: 13.2, seed: 15.7 },
+        { x: 13.0, y: -43.8, z: -3.0, topR: 0.78, botR: 2.45, h: 15.4, seed: 22.3 },
+      ];
+
+      const chimneyUniforms = {
+        uTime: { value: 0 },
+        uVisibility: { value: 0 },
+        uMouseWorld: { value: new THREE.Vector3(0, -36, 0) },
+      };
+
+      const chimneyMat = new THREE.ShaderMaterial({
+        uniforms: chimneyUniforms,
+        vertexShader: CHIMNEY_VERTEX_SHADER,
+        fragmentShader: CHIMNEY_FRAGMENT_SHADER,
+        transparent: true,
+      });
+
+      const chimneyGeoms: THREE.BufferGeometry[] = [];
+      const chimneyMouths: Array<[number, number, number]> = [];
+
+      chimneySpecs.forEach((spec) => {
+        const geom = buildBasaltChimneyGeometry(THREE, spec.topR, spec.botR, spec.h, spec.seed);
+        chimneyGeoms.push(geom);
+        const mesh = new THREE.Mesh(geom, chimneyMat);
+        mesh.position.set(spec.x, spec.y, spec.z);
+        ventGroup.add(mesh);
+        chimneyMouths.push([spec.x, spec.y + spec.h * 0.5 - 0.3, spec.z]);
+      });
+
+      // 12,500 GPU Curl-Noise Thermal Plume & Mineral Ember Particles
+      const plumeDummyPos = new Float32Array(PLUME_PARTICLE_COUNT * 3);
+      const plumeOrigins = new Float32Array(PLUME_PARTICLE_COUNT * 3);
+      const plumeSeeds = new Float32Array(PLUME_PARTICLE_COUNT * 3);
+      const plumeKinds = new Float32Array(PLUME_PARTICLE_COUNT);
+
+      for (let i = 0; i < PLUME_PARTICLE_COUNT; i++) {
+        const i3 = i * 3;
+        const mouth = chimneyMouths[i % chimneyMouths.length];
+        plumeDummyPos[i3] = mouth[0];
+        plumeDummyPos[i3 + 1] = mouth[1];
+        plumeDummyPos[i3 + 2] = mouth[2];
+
+        plumeOrigins[i3] = mouth[0];
+        plumeOrigins[i3 + 1] = mouth[1];
+        plumeOrigins[i3 + 2] = mouth[2];
+
+        plumeSeeds[i3] = Math.random();
+        plumeSeeds[i3 + 1] = Math.random();
+        plumeSeeds[i3 + 2] = Math.random();
+        plumeKinds[i] = Math.random() < 0.34 ? 1.0 : 0.0;
+      }
+
+      const plumeGeom = new THREE.BufferGeometry();
+      plumeGeom.setAttribute("position", new THREE.BufferAttribute(plumeDummyPos, 3));
+      plumeGeom.setAttribute("aOrigin", new THREE.BufferAttribute(plumeOrigins, 3));
+      plumeGeom.setAttribute("aSeed", new THREE.BufferAttribute(plumeSeeds, 3));
+      plumeGeom.setAttribute("aKind", new THREE.BufferAttribute(plumeKinds, 1));
+
+      const plumeUniforms = {
+        uTime: { value: 0 },
+        uVisibility: { value: 0 },
+        uMouseWorld: { value: new THREE.Vector3(0, -36, 0) },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      };
+
+      const plumeMat = new THREE.ShaderMaterial({
+        uniforms: plumeUniforms,
+        vertexShader: PLUME_VERTEX_SHADER,
+        fragmentShader: PLUME_FRAGMENT_SHADER,
+        transparent: true,
+        depthWrite: false,
+      });
+
+      const plumePoints = new THREE.Points(plumeGeom, plumeMat);
+      plumePoints.frustumCulled = false;
+      ventGroup.add(plumePoints);
 
       // -----------------------------------------------------------------------
       // 3. RAYCASTING (Cursor Floodlight & Click-to-Sonar)
@@ -351,7 +599,6 @@ export function TrenchWebGLScene() {
       let targetCamX = 0;
 
       const cyanColor = new THREE.Color(0x00f0ff);
-      const amberColor = new THREE.Color(0xff5500);
 
       const raycastAtClientPoint = (clientX: number, clientY: number) => {
         pointerNdc.x = (clientX / window.innerWidth) * 2 - 1;
@@ -392,6 +639,8 @@ export function TrenchWebGLScene() {
           canyonUniforms.uSonarOrigin.value.copy(hitPoint);
           canyonUniforms.uSonarTime.value = 0;
           canyonUniforms.uSonarActive.value = 1;
+          siphonSharedUniforms.uSonarTime.value = 0;
+          siphonSharedUniforms.uSonarActive.value = 1;
 
           window.dispatchEvent(
             new CustomEvent("hadal:sonar-ping", {
@@ -415,6 +664,8 @@ export function TrenchWebGLScene() {
         renderer.setPixelRatio(dpr);
         renderer.setSize(w, h);
         particleUniforms.uPixelRatio.value = dpr;
+        siphonSharedUniforms.uPixelRatio.value = dpr;
+        plumeUniforms.uPixelRatio.value = dpr;
       };
 
       window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -442,14 +693,22 @@ export function TrenchWebGLScene() {
 
         scrollAccum += vel * dt * 0.14;
 
-        // Descend camera vertically between the narrowing trench canyon walls
-        const camY = isDescent ? 26 - smoothedProgress * 60 : 0;
+        // Descend camera vertically: starts ABOVE stormy ocean surface (26.8) -> plunges through 24.4 -> -34.0
+        const camY = isDescent ? 26.8 - smoothedProgress * 60.8 : 0;
         targetCamX += (mouseX * 1.9 - targetCamX) * 0.05;
         const swayX = isDescent ? Math.sin(smoothedProgress * Math.PI * 2.4) * 1.2 : 0;
-        const swayY = -mouseY * 1.1;
+        const surfaceDamp = Math.min(1, smoothedProgress / 0.05);
+        const swayY = -mouseY * (0.25 + 0.85 * surfaceDamp);
+
+        // Look slightly upward at Snell's window underside between progress 0.032 -> 0.075
+        const snellTilt =
+          isDescent && smoothedProgress > 0.028 && smoothedProgress < 0.09
+            ? Math.sin(((smoothedProgress - 0.028) / 0.062) * Math.PI) * 5.2
+            : 0;
+        const lookY = camY - 2.4 + snellTilt - surfaceDamp * 1.1;
 
         camera.position.set(targetCamX + swayX, camY + swayY, 36);
-        camera.lookAt(swayX * 0.35, camY - 3.5, -18);
+        camera.lookAt(swayX * 0.35, lookY, -18);
         camera.rotation.z +=
           (Math.sin(smoothedProgress * Math.PI * 3.0) * 0.025 +
             Math.max(-0.025, Math.min(0.025, vel * 0.0008)) -
@@ -466,9 +725,7 @@ export function TrenchWebGLScene() {
         canyonUniforms.uTime.value += dt;
         canyonUniforms.uDepthProgress.value = smoothedProgress;
         canyonUniforms.uMouseWorld.value.lerp(targetMouseWorld, 0.14);
-
-        const thermalShift = Math.max(0, Math.min(1, (smoothedProgress - 0.72) / 0.25));
-        canyonUniforms.uAccentColor.value.copy(cyanColor).lerp(amberColor, thermalShift);
+        canyonUniforms.uAccentColor.value.copy(cyanColor);
 
         if (canyonUniforms.uSonarActive.value > 0) {
           canyonUniforms.uSonarTime.value += dt;
@@ -483,6 +740,50 @@ export function TrenchWebGLScene() {
         particleUniforms.uVelocity.value += (vel - particleUniforms.uVelocity.value) * 0.12;
         particleUniforms.uDepthProgress.value = smoothedProgress;
         particleUniforms.uCameraY.value = camY;
+
+        // Update Centerpiece 1: Stormy Ocean Surface (0m - 80m)
+        const oceanOpacity = isDescent
+          ? Math.max(0, Math.min(1, 1 - (smoothedProgress - 0.07) / 0.08))
+          : 0;
+        oceanMesh.visible = isDescent && oceanOpacity > 0.005;
+        if (oceanMesh.visible) {
+          oceanUniforms.uTime.value += dt;
+          oceanUniforms.uOpacity.value = oceanOpacity;
+          oceanUniforms.uMouseWorld.value.copy(canyonUniforms.uMouseWorld.value);
+        }
+
+        // Update Centerpiece 2: Bioluminescent Siphonophore (1,800m - 3,600m)
+        const siphonFadeIn = Math.max(0, Math.min(1, (smoothedProgress - 0.48) / 0.05));
+        const siphonFadeOut = 1 - Math.max(0, Math.min(1, (smoothedProgress - 0.67) / 0.05));
+        const siphonVis = isDescent ? siphonFadeIn * siphonFadeOut : 0;
+        siphonophoreGroup.visible = isDescent && siphonVis > 0.005;
+        if (siphonophoreGroup.visible) {
+          siphonSharedUniforms.uTime.value += dt;
+          siphonSharedUniforms.uVisibility.value = siphonVis;
+          siphonSharedUniforms.uMouseWorld.value.copy(canyonUniforms.uMouseWorld.value);
+          if (siphonSharedUniforms.uSonarActive.value > 0) {
+            siphonSharedUniforms.uSonarTime.value += dt;
+            if (siphonSharedUniforms.uSonarTime.value >= 2.25) {
+              siphonSharedUniforms.uSonarActive.value = 0;
+            }
+          }
+          siphonophoreGroup.position.set((0.59 - smoothedProgress) * 32.0, camY - 0.8, -2.0);
+        }
+
+        // Update Centerpiece 3: Hydrothermal Black Smokers & Curl-Noise Plume (9,200m+)
+        const ventVis = isDescent
+          ? Math.max(0, Math.min(1, (smoothedProgress - 0.83) / 0.11))
+          : 0;
+        ventGroup.visible = isDescent && ventVis > 0.005;
+        if (ventGroup.visible) {
+          chimneyUniforms.uTime.value += dt;
+          chimneyUniforms.uVisibility.value = ventVis;
+          chimneyUniforms.uMouseWorld.value.copy(canyonUniforms.uMouseWorld.value);
+
+          plumeUniforms.uTime.value += dt;
+          plumeUniforms.uVisibility.value = ventVis;
+          plumeUniforms.uMouseWorld.value.copy(canyonUniforms.uMouseWorld.value);
+        }
 
         renderer.render(scene, camera);
         rafId = window.requestAnimationFrame(animate);
@@ -504,6 +805,18 @@ export function TrenchWebGLScene() {
         fallbackPlaneMat.dispose();
         particleGeometry.dispose();
         particleMaterial.dispose();
+        oceanGeom.dispose();
+        oceanMat.dispose();
+        siphonRibbonGeom.dispose();
+        siphonRibbonMat.dispose();
+        siphonTentacleGeom.dispose();
+        siphonTentacleMat.dispose();
+        siphonNodesGeom.dispose();
+        siphonNodesMat.dispose();
+        chimneyGeoms.forEach((g) => g.dispose());
+        chimneyMat.dispose();
+        plumeGeom.dispose();
+        plumeMat.dispose();
         renderer.renderLists?.dispose();
         renderer.dispose();
 

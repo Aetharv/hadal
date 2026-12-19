@@ -75,7 +75,7 @@ export default function VesselPage() {
       </div>
 
       {/* Overlap-Proof HUD Safe Frame: Top Controls + Subsystem Engineering Readout */}
-      <div data-cinema-fade className="pointer-events-none fixed top-20 bottom-32 lg:bottom-28 left-4 right-4 sm:left-8 md:right-28 z-20 flex flex-col justify-between gap-3">
+      <div data-cinema-fade className="pointer-events-none fixed top-5 bottom-18 left-4 right-4 sm:left-8 sm:right-56 z-20 flex flex-col justify-between gap-3">
         {/* Top Engineering Bay Controls Overlay */}
         <div className="shrink-0 flex flex-col xl:flex-row xl:items-start justify-between gap-3">
           {/* Title & Return */}
@@ -207,7 +207,7 @@ export default function VesselPage() {
       </div>
 
       {/* Bottom Quick-Select Hotspot Strip */}
-      <div data-cinema-fade className="no-scrollbar pointer-events-auto vessel-ui-stagger fixed bottom-20 lg:bottom-14 left-4 right-4 sm:left-8 md:right-28 z-20 flex items-center gap-2 overflow-x-auto pb-1">
+      <div data-cinema-fade className="no-scrollbar pointer-events-auto vessel-ui-stagger fixed bottom-5 left-4 right-4 sm:left-8 sm:right-8 z-20 flex items-center gap-2 overflow-x-auto pb-1">
         {VESSEL_HOTSPOTS.map((hs, idx) => {
           const active = selectedHotspotId === hs.id;
           return (

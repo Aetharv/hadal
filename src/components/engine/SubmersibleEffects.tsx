@@ -28,7 +28,6 @@ export function SubmersibleEffects() {
 
   const floodOverlayRef = useRef<HTMLDivElement | null>(null);
   const floodRevealRef = useRef<HTMLDivElement | null>(null);
-  const stressVignetteRef = useRef<HTMLDivElement | null>(null);
   const cursorOuterRef = useRef<HTMLDivElement | null>(null);
   const cursorInnerRef = useRef<HTMLDivElement | null>(null);
   const cursorBracketRef = useRef<HTMLDivElement | null>(null);
@@ -206,9 +205,7 @@ export function SubmersibleEffects() {
       // Floodlight engages past 1,000m (starts ramping cleanly around 850m -> 1,350m)
       const floodEngagement = clamp01((depth - 850) / 500);
       const abyssDarkness = clamp01((depth - 900) / 3100);
-      const pressureFx = clamp01((depth - 8000) / 2984);
 
-      root.style.setProperty("--pressure-fx", pressureFx.toFixed(3));
       root.style.setProperty("--abyss-darkness", abyssDarkness.toFixed(3));
 
       if (floodOverlayRef.current) {
@@ -216,9 +213,6 @@ export function SubmersibleEffects() {
       }
       if (floodRevealRef.current) {
         floodRevealRef.current.style.opacity = String(floodEngagement * 0.92);
-      }
-      if (stressVignetteRef.current) {
-        stressVignetteRef.current.style.opacity = String(pressureFx);
       }
     });
 
@@ -302,21 +296,6 @@ export function SubmersibleEffects() {
         ))}
       </div>
 
-      {/* Extreme-Pressure Amber Hull-Stress Border Vignette (> 8,000m) */}
-      <div
-        ref={stressVignetteRef}
-        aria-hidden="true"
-        className="fixed inset-0 z-[35] pointer-events-none"
-        style={{
-          opacity: 0,
-          boxShadow:
-            "inset 0 0 120px rgba(255, 85, 0, 0.36), inset 0 0 28px rgba(255, 85, 0, 0.45)",
-          border: "1px solid rgba(255, 85, 0, 0.45)",
-        }}
-      >
-        <div className="absolute inset-0 animate-pulse bg-[radial-gradient(circle_at_center,transparent_62%,rgba(255,85,0,0.14)_100%)]" />
-      </div>
-
       {/* Global Film Grain & Radial Vignette */}
       <div
         aria-hidden="true"
@@ -331,10 +310,10 @@ export function SubmersibleEffects() {
         }}
       />
 
-      {/* Custom Precision Submersible Reticle Cursor (Desktop Fine Pointer) */}
+      {/* Custom Precision Submersible Reticle Follower (Desktop Fine Pointer) */}
       <div
         aria-hidden="true"
-        className="hidden md:block fixed inset-0 z-[70] pointer-events-none"
+        className="hidden md:block fixed inset-0 z-[9999] pointer-events-none"
       >
         <div
           ref={cursorOuterRef}

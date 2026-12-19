@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 import { GiantSquidOverlay } from "@/components/descent/GiantSquidOverlay";
+import { HeatHazeOverlay } from "@/components/descent/HeatHazeOverlay";
+import { SurfacePlungeOverlay } from "@/components/descent/SurfacePlungeOverlay";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { RevealText } from "@/components/ui/RevealText";
 
@@ -395,8 +397,10 @@ export function DescentExperience() {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative w-full">
+    <div ref={rootRef} className="relative w-full md:pr-20 lg:pr-24">
+      <SurfacePlungeOverlay />
       <GiantSquidOverlay triggerSelector="#bio-208-giant-squid" />
+      <HeatHazeOverlay />
 
       {/* =====================================================================
           CHAPTER 1: EPIPELAGIC / SUNLIGHT ZONE (0m - 200m)
@@ -413,7 +417,7 @@ export function DescentExperience() {
           00000M
         </div>
 
-        <div className="min-h-screen flex flex-col justify-between pt-24 pb-20">
+        <div className="min-h-screen flex flex-col justify-between pt-14 pb-12">
           <div className="max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
             <div className="lg:col-span-8 space-y-6">
               <div className="hero-stagger inline-flex flex-wrap items-center gap-3 border border-white/15 bg-black/30 backdrop-blur-xl px-4 py-2 font-mono text-[11px] tracking-[0.22em] text-cyan-200">
@@ -1006,9 +1010,9 @@ export function DescentExperience() {
         {/* Approach Ramp (6,000m -> 9,800m) */}
         <div className="min-h-[85vh] px-6 sm:px-12 lg:px-20 py-28 flex flex-col justify-center border-b border-white/10">
           <div className="max-w-[1440px] w-full mx-auto space-y-8">
-            <div className="inline-flex items-center gap-3 border border-[#FF5500]/55 bg-[#FF5500]/10 px-4 py-2 font-mono text-[11px] tracking-[0.22em] text-[#FF5500]">
+            <div className="inline-flex items-center gap-3 border border-[#00F0FF]/45 bg-[#00F0FF]/10 px-4 py-2 font-mono text-[11px] tracking-[0.22em] text-[#00F0FF]">
               <ShieldAlert className="h-4 w-4 animate-pulse" />
-              <span>DEPTH &gt; 8,000M // TITANIUM HULL COMPRESSION WARNING</span>
+              <span>DEPTH &gt; 8,000M // EXTREME HYDROSTATIC COMPRESSION</span>
             </div>
 
             <RevealText
@@ -1019,11 +1023,11 @@ export function DescentExperience() {
             />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl pt-4 font-mono">
-              <div className="glass-panel p-5 border-l-2 border-l-[#FF5500]">
+              <div className="glass-panel p-5 border-l-2 border-l-[#00F0FF]">
                 <div className="text-[10px] tracking-[0.2em] text-white/50">
                   COMPRESSIVE LOAD
                 </div>
-                <div className="text-2xl font-bold text-[#FF5500] mt-1">1,086 ATM</div>
+                <div className="text-2xl font-bold text-[#00F0FF] mt-1">1,086 ATM</div>
                 <div className="text-[11px] text-white/60 mt-1">
                   15,960 PSI ON PRESSURE SPHERE
                 </div>
@@ -1055,19 +1059,9 @@ export function DescentExperience() {
           ref={finalePinRef}
           className="relative min-h-screen px-6 sm:px-12 lg:px-20 py-24 flex flex-col justify-center overflow-hidden"
         >
-          {/* Hydrothermal Deep Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at 50% 85%, rgba(59, 19, 8, 0.72) 0%, rgba(255, 85, 0, 0.14) 28%, transparent 65%)",
-            }}
-          />
-
-          <div
-            aria-hidden="true"
-            className="depth-watermark pointer-events-none select-none absolute right-6 lg:right-20 top-20 font-display font-extrabold text-[18vw] lg:text-[13vw] leading-none text-[#FF5500]/[0.06] tracking-tighter"
+            className="depth-watermark pointer-events-none select-none absolute right-6 lg:right-20 top-20 font-display font-extrabold text-[18vw] lg:text-[13vw] leading-none text-[#00F0FF]/[0.04] tracking-tighter"
           >
             10984M
           </div>
@@ -1075,7 +1069,7 @@ export function DescentExperience() {
           <div className="relative max-w-[1440px] w-full mx-auto space-y-10">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.25em] text-[#FF5500]">
+                <div className="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.25em] text-[#00F0FF]">
                   <Radio className="h-4 w-4 animate-pulse" />
                   <span>TOUCHDOWN CONFIRMED // CHALLENGER DEEP SEDIMENT BED</span>
                 </div>
@@ -1093,15 +1087,6 @@ export function DescentExperience() {
                     cy="60"
                     r="24"
                     fill="none"
-                    stroke="#FF5500"
-                    strokeWidth="1.5"
-                    className="challenger-ping"
-                  />
-                  <circle
-                    cx="60"
-                    cy="60"
-                    r="24"
-                    fill="none"
                     stroke="#00F0FF"
                     strokeWidth="1.5"
                     className="challenger-ping"
@@ -1111,11 +1096,20 @@ export function DescentExperience() {
                     cy="60"
                     r="24"
                     fill="none"
-                    stroke="#FF5500"
+                    stroke="#7CEEFF"
+                    strokeWidth="1.5"
+                    className="challenger-ping"
+                  />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="24"
+                    fill="none"
+                    stroke="#00F0FF"
                     strokeWidth="1"
                     className="challenger-ping"
                   />
-                  <circle cx="60" cy="60" r="5" fill="#FF5500" />
+                  <circle cx="60" cy="60" r="5" fill="#00F0FF" />
                 </svg>
               </div>
             </div>
@@ -1129,7 +1123,7 @@ export function DescentExperience() {
                   className="hadal-log-card glass-panel-deep border-trace p-7 space-y-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.2em]">
-                    <span className="text-[#FF5500]">HISTORICAL LOG // {dive.date}</span>
+                    <span className="text-[#00F0FF]">HISTORICAL LOG // {dive.date}</span>
                     <span className="border border-white/15 px-2.5 py-0.5 text-white">
                       {dive.depth}
                     </span>
@@ -1155,7 +1149,7 @@ export function DescentExperience() {
                 <Activity className="h-4 w-4" />
                 <span>EXPLORE SONAR ATLAS</span>
               </MagneticButton>
-              <MagneticButton href="/archive" variant="amber">
+              <MagneticButton href="/archive" variant="cyan">
                 <Sparkles className="h-4 w-4" />
                 <span>SPECIMEN ARCHIVE</span>
               </MagneticButton>
@@ -1172,7 +1166,7 @@ export function DescentExperience() {
       <div
         ref={sonarHintRef}
         data-cinema-fade
-        className="fixed bottom-14 left-4 sm:left-8 z-30 pointer-events-none hidden sm:flex items-center gap-2.5 border border-[#00F0FF]/25 bg-black/45 backdrop-blur-xl px-3.5 py-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200/80"
+        className="fixed bottom-6 left-4 sm:left-8 z-30 pointer-events-none hidden sm:flex items-center gap-2.5 border border-[#00F0FF]/25 bg-black/45 backdrop-blur-xl px-3.5 py-1.5 font-mono text-[10px] tracking-[0.2em] text-cyan-200/80"
       >
         <span className="h-1.5 w-1.5 rounded-full bg-[#00F0FF] animate-pulse" />
         <span>CLICK ANYWHERE TO FIRE SONAR PULSE</span>

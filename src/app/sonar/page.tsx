@@ -122,7 +122,7 @@ export default function SonarAtlasPage() {
       </div>
 
       {/* Top Observatory Controls Overlay */}
-      <div data-cinema-fade className="pointer-events-none fixed top-20 left-4 right-4 sm:left-8 sm:right-8 md:right-28 z-20 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+      <div data-cinema-fade className="pointer-events-none fixed top-5 left-4 right-4 sm:left-8 sm:right-56 z-20 flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         {/* Title & Back Link */}
         <div className="pointer-events-auto sonar-ui-stagger glass-panel-deep px-4 py-3 space-y-1 max-w-md">
           <div className="flex items-center justify-between gap-4 font-mono text-[10px] tracking-[0.22em] text-[#00F0FF]">
@@ -206,7 +206,7 @@ export default function SonarAtlasPage() {
           data-cinema-fade
           data-lenis-prevent
           aria-label="Geological Dossier Panel"
-          className="no-scrollbar pointer-events-auto fixed left-4 sm:left-8 top-[224px] lg:top-[196px] bottom-32 lg:bottom-28 z-30 w-[calc(100vw-2rem)] sm:w-[360px] overflow-x-hidden overflow-y-auto glass-panel-deep border-trace p-4 flex flex-col justify-between gap-3"
+          className="no-scrollbar pointer-events-auto fixed left-4 sm:left-8 top-[188px] lg:top-[136px] bottom-18 z-30 w-[calc(100vw-2rem)] sm:w-[360px] overflow-x-hidden overflow-y-auto glass-panel-deep border-trace p-4 flex flex-col justify-between gap-3"
         >
           <div className="space-y-2.5">
             <div className="flex items-start justify-between gap-3">
@@ -309,7 +309,7 @@ export default function SonarAtlasPage() {
       )}
 
       {/* Bottom Quick-Select Landmark Strip */}
-      <div data-cinema-fade className="no-scrollbar pointer-events-auto sonar-ui-stagger fixed bottom-20 lg:bottom-14 left-4 right-4 sm:left-8 md:right-28 z-20 flex items-center gap-2 overflow-x-auto pb-1">
+      <div data-cinema-fade className="no-scrollbar pointer-events-auto sonar-ui-stagger fixed bottom-5 left-4 right-4 sm:left-8 sm:right-8 z-20 flex items-center gap-2 overflow-x-auto pb-1">
         {SONAR_LANDMARKS.map((lm) => {
           const active = selectedLandmark?.id === lm.id;
           return (

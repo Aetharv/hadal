@@ -3,7 +3,7 @@ import { JetBrains_Mono, Syne } from "next/font/google";
 import "./globals.css";
 import { RouteTransitionProvider } from "@/components/providers/RouteTransitionProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
-import { ExpeditionPreloader } from "@/components/engine/ExpeditionPreloader";
+import { EntryGate } from "@/components/engine/EntryGate";
 import { VantaOceanBackground } from "@/components/engine/VantaOceanBackground";
 import { SceneStage } from "@/components/engine/SceneStage";
 import { SubmersibleEffects } from "@/components/engine/SubmersibleEffects";
@@ -64,12 +64,12 @@ export default function RootLayout({
       <body className="antialiased bg-[#010308] text-[#e6f4f8]">
         <RouteTransitionProvider>
           <SmoothScrollProvider>
-            <ExpeditionPreloader />
+            <EntryGate />
             <VantaOceanBackground />
             <SceneStage />
             <SubmersibleEffects />
             <CockpitHud />
-            <main className="relative z-10 md:pr-24 lg:pr-28">{children}</main>
+            <main className="relative z-10">{children}</main>
           </SmoothScrollProvider>
         </RouteTransitionProvider>
       </body>

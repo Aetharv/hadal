@@ -42,6 +42,7 @@ interface SmoothScrollContextValue {
   requestZoneJump: (zoneId: string) => void;
   scrollToDepth: (depthMeters: number, duration?: number) => void;
   requestDepthJump: (depthMeters: number) => void;
+  setScrollLocked: (locked: boolean) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(null);
@@ -68,6 +69,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const scrollProgressRef = useRef(0);
   const scrollVelocityRef = useRef(0);
   const depthRef = useRef(0);
+  const scrollLockedRef = useRef(false);
   const listenersRef = useRef<Set<TelemetryListener>>(new Set());
 
   const emitTelemetry = useCallback((progress: number, velocity: number, depth: number) => {
@@ -108,6 +110,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     });
 
     lenisRef.current = instance;
+    if (scrollLockedRef.current) {
+      instance.stop();
+    }
 
     const onScroll = ({
       progress,
@@ -140,6 +145,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenisRef.current = null;
     };
   }, [emitTelemetry]);
+
+  const setScrollLocked = useCallback((locked: boolean) => {
+    scrollLockedRef.current = locked;
+    const instance = lenisRef.current;
+    if (!instance) return;
+    if (locked) {
+      instance.stop();
+    } else {
+      instance.start();
+    }
+  }, []);
 
   const scrollToProgress = useCallback((targetProgress: number, duration = 1.6) => {
     const clamped = clamp01(targetProgress);
@@ -282,6 +298,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       requestZoneJump,
       scrollToDepth,
       requestDepthJump,
+      setScrollLocked,
     }),
     [
       activeZoneIndex,
@@ -291,6 +308,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       requestZoneJump,
       scrollToDepth,
       requestDepthJump,
+      setScrollLocked,
     ],
   );
 

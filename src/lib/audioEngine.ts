@@ -21,11 +21,21 @@ class HadalAudioEngine {
   private humFilter: BiquadFilterNode | null = null;
   private humGain: GainNode | null = null;
 
+  private surfaceWashFilter: BiquadFilterNode | null = null;
+  private surfaceWashGain: GainNode | null = null;
+  private surfaceLfo: OscillatorNode | null = null;
+  private surfaceLfoGain: GainNode | null = null;
+
+  private volcanicOsc: OscillatorNode | null = null;
+  private volcanicNoiseFilter: BiquadFilterNode | null = null;
+  private volcanicGain: GainNode | null = null;
+
   private enabled = false;
   private currentDepth = 0;
   private creakTimer: number | null = null;
   private suspendTimer: number | null = null;
   private sonarBound = false;
+  private stateListeners = new Set<(enabled: boolean) => void>();
 
   private readonly onSonarPingEvent = () => {
     if (!this.enabled) return;
@@ -34,6 +44,18 @@ class HadalAudioEngine {
 
   public isEnabled(): boolean {
     return this.enabled;
+  }
+
+  public subscribe(listener: (enabled: boolean) => void): () => void {
+    this.stateListeners.add(listener);
+    listener(this.enabled);
+    return () => {
+      this.stateListeners.delete(listener);
+    };
+  }
+
+  private notifyListeners(): void {
+    this.stateListeners.forEach((fn) => fn(this.enabled));
   }
 
   private ensureContext(): AudioContext | null {
@@ -132,6 +154,47 @@ class HadalAudioEngine {
     humOscA.start();
     humOscB.start();
 
+    // 3. Surface Wave Wash & Plunge Low-Pass Sweep (0m -> 80m)
+    const surfaceWashFilter = ctx.createBiquadFilter();
+    surfaceWashFilter.type = "lowpass";
+    surfaceWashFilter.frequency.value = 3600;
+    surfaceWashFilter.Q.value = 1.35;
+
+    const surfaceWashGain = ctx.createGain();
+    surfaceWashGain.gain.value = 0.14;
+
+    const surfaceLfo = ctx.createOscillator();
+    surfaceLfo.type = "sine";
+    surfaceLfo.frequency.value = 0.22;
+    const surfaceLfoGain = ctx.createGain();
+    surfaceLfoGain.gain.value = 0.045;
+    surfaceLfo.connect(surfaceLfoGain);
+    surfaceLfoGain.connect(surfaceWashGain.gain);
+    surfaceLfo.start();
+
+    noiseSource.connect(surfaceWashFilter);
+    surfaceWashFilter.connect(surfaceWashGain);
+    surfaceWashGain.connect(compressor);
+
+    // 4. Subterranean Volcanic Hydrothermal Rumble (> 9,500m)
+    const volcanicOsc = ctx.createOscillator();
+    volcanicOsc.type = "sawtooth";
+    volcanicOsc.frequency.value = 28;
+
+    const volcanicNoiseFilter = ctx.createBiquadFilter();
+    volcanicNoiseFilter.type = "bandpass";
+    volcanicNoiseFilter.frequency.value = 56;
+    volcanicNoiseFilter.Q.value = 2.2;
+
+    const volcanicGain = ctx.createGain();
+    volcanicGain.gain.value = 0.0001;
+
+    volcanicOsc.connect(volcanicNoiseFilter);
+    noiseSource.connect(volcanicNoiseFilter);
+    volcanicNoiseFilter.connect(volcanicGain);
+    volcanicGain.connect(compressor);
+    volcanicOsc.start();
+
     this.ctx = ctx;
     this.compressor = compressor;
     this.masterGain = masterGain;
@@ -142,6 +205,13 @@ class HadalAudioEngine {
     this.humOscB = humOscB;
     this.humFilter = humFilter;
     this.humGain = humGain;
+    this.surfaceWashFilter = surfaceWashFilter;
+    this.surfaceWashGain = surfaceWashGain;
+    this.surfaceLfo = surfaceLfo;
+    this.surfaceLfoGain = surfaceLfoGain;
+    this.volcanicOsc = volcanicOsc;
+    this.volcanicNoiseFilter = volcanicNoiseFilter;
+    this.volcanicGain = volcanicGain;
 
     return ctx;
   }
@@ -160,6 +230,7 @@ class HadalAudioEngine {
     }
 
     this.enabled = true;
+    this.notifyListeners();
     if (!this.sonarBound) {
       window.addEventListener("hadal:sonar-ping", this.onSonarPingEvent);
       this.sonarBound = true;
@@ -177,6 +248,7 @@ class HadalAudioEngine {
 
   public disable(): void {
     this.enabled = false;
+    this.notifyListeners();
     if (this.creakTimer !== null) {
       window.clearTimeout(this.creakTimer);
       this.creakTimer = null;
@@ -234,6 +306,23 @@ class HadalAudioEngine {
     this.humOscA.frequency.setTargetAtTime(humBaseFreq, now, 0.2);
     this.humOscB.frequency.setTargetAtTime(humBaseFreq * 1.032, now, 0.2);
     this.humGain.gain.setTargetAtTime(0.015 + Math.pow(norm, 1.35) * 0.18, now, 0.2);
+
+    // Surface wave wash (above 10m) & aggressive plunge filter sweep (10m -> 80m)
+    if (this.surfaceWashFilter && this.surfaceWashGain) {
+      const plungeT = clamp01((depth - 8) / 72);
+      const washCutoff = 4000 * Math.pow(180 / 4000, Math.pow(plungeT, 0.72));
+      const washLevel = (1 - plungeT) * 0.14;
+      this.surfaceWashFilter.frequency.setTargetAtTime(washCutoff, now, 0.08);
+      this.surfaceWashGain.gain.setTargetAtTime(washLevel, now, 0.09);
+    }
+
+    // Subterranean volcanic rumble past 9,500m
+    if (this.volcanicGain && this.volcanicOsc && this.volcanicNoiseFilter) {
+      const volcanicT = clamp01((depth - 9500) / 1484);
+      this.volcanicGain.gain.setTargetAtTime(volcanicT * 0.2, now, 0.18);
+      this.volcanicOsc.frequency.setTargetAtTime(28 - volcanicT * 4, now, 0.2);
+      this.volcanicNoiseFilter.frequency.setTargetAtTime(52 + volcanicT * 18, now, 0.2);
+    }
   }
 
   private scheduleNextCreak(): void {
@@ -353,6 +442,8 @@ class HadalAudioEngine {
         this.noiseSource?.stop();
         this.humOscA?.stop();
         this.humOscB?.stop();
+        this.surfaceLfo?.stop();
+        this.volcanicOsc?.stop();
         void this.ctx.close();
       } catch {
         // Ignore already-closed AudioContext errors
@@ -367,6 +458,13 @@ class HadalAudioEngine {
       this.humOscB = null;
       this.humFilter = null;
       this.humGain = null;
+      this.surfaceWashFilter = null;
+      this.surfaceWashGain = null;
+      this.surfaceLfo = null;
+      this.surfaceLfoGain = null;
+      this.volcanicOsc = null;
+      this.volcanicNoiseFilter = null;
+      this.volcanicGain = null;
     }
   }
 }

@@ -106,17 +106,17 @@ export const OCEAN_ZONES: OceanZone[] = [
     scrollStop: 1.0,
     palette: {
       highlightColor: 0x00f0ff,
-      midtoneColor: 0x3b1308,
-      lowlightColor: 0x020408,
+      midtoneColor: 0x020612,
+      lowlightColor: 0x010205,
       baseColor: 0x000000,
     },
   },
 ];
 
-/** Deepest hydrothermal inflection stop right before Challenger Deep floor */
-const HYDROTHERMAL_STOP: OceanZonePalette = {
-  highlightColor: 0x3b1308,
-  midtoneColor: 0x020408,
+/** Deepest abyssal stop at Challenger Deep floor */
+const ABYSSAL_FLOOR_STOP: OceanZonePalette = {
+  highlightColor: 0x020814,
+  midtoneColor: 0x010308,
   lowlightColor: 0x000000,
   baseColor: 0x000000,
 };
@@ -171,8 +171,8 @@ export function getPaletteAtProgress(progress: number): OceanZonePalette {
       p: 1.0,
       palette: {
         highlightColor: 0x00f0ff,
-        midtoneColor: HYDROTHERMAL_STOP.highlightColor,
-        lowlightColor: 0x020408,
+        midtoneColor: ABYSSAL_FLOOR_STOP.highlightColor,
+        lowlightColor: 0x010205,
         baseColor: 0x000000,
       },
     },

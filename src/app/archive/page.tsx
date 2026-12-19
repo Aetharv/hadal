@@ -143,7 +143,7 @@ export default function SpecimenArchivePage() {
   };
 
   return (
-    <div data-cinema-fade className="min-h-screen px-6 sm:px-12 lg:px-20 pt-28 pb-28">
+    <div data-cinema-fade className="min-h-screen px-6 sm:px-12 lg:px-20 pt-14 sm:pt-16 pb-16">
       <div className="max-w-[1440px] mx-auto space-y-10">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
@@ -302,7 +302,7 @@ export default function SpecimenArchivePage() {
           SLIDE-OVER SCIENTIFIC DOSSIER DRAWER
       ===================================================================== */}
       {selectedEntry && (
-        <div className="fixed inset-x-0 top-16 bottom-20 lg:bottom-12 z-50 flex justify-end">
+        <div className="fixed inset-0 z-50 flex justify-end">
           {/* Backdrop Scrim */}
           <div
             ref={backdropRef}
